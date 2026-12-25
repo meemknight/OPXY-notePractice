@@ -19,7 +19,7 @@ from tooling.preview import FLAGS, MEMORY  # SDK's own WebAssembly compilation s
 exports = ['opxy_display_' + n for n in ('abi', 'state_bytes', 'input_bytes', 'frame_bytes',
            'state', 'input', 'frame', 'reset', 'render', 'valid')]
 exports += ['sim_' + n for n in ('reset', 'parameter', 'page', 'note', 'tick', 'score', 'attempts', 'playing', 'destination', 'difficulty', 'octave')]
-command = [args.cxx, *FLAGS, *(f'-I{p}' for p in (sdk / 'sdk/include', sdk / 'sdk/platform/blackfin/freestanding',
+command = [args.cxx, *FLAGS, '-DOPXY_SDK_V2=1', *(f'-I{p}' for p in (sdk / 'sdk/include', sdk / 'sdk/platform/blackfin/freestanding',
            machine, out / 'preview')), Path(__file__).with_name('bridge.cpp'), out / 'preview/display_binding.cpp',
            sdk / 'sdk/platform/blackfin/memory.cpp', '-o', out / 'sim.wasm', '-Wl,--no-entry',
            '-Wl,-z,stack-size=16384', f'-Wl,--initial-memory={MEMORY}', f'-Wl,--max-memory={MEMORY}',

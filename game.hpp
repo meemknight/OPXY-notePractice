@@ -1,5 +1,5 @@
 #pragma once
-#include <opxy/types.hpp>
+#include <opxy/core/Types.hpp>
 namespace notepractice {
 struct Game {
     opxy::u32 seed, elapsed, score, attempts, index, playing;

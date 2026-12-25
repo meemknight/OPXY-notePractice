@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "sdk": "1.37",
-  "kind": "synth",
+  "sdk": "^2.0",
+  "kind": "controller",
   "description": "Practice reading notes using any instrument on tracks 1–8. Open Note Practice from the CV track’s Shift + M1 menu."
 }

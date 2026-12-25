@@ -1,6 +1,6 @@
 #include "display.h"
 #include "game.hpp"
-#include <opxy/track_control.hpp>
+#include <opxy/track_control/TrackControl.hpp>
 namespace notepractice {
 inline void display_reset(DisplayState& s) {s.header.reset();}
 inline unsigned word_value(opxy::i32 word) { return word<0 ? 0u : static_cast<unsigned>(word)>>16; }
@@ -30,7 +30,7 @@ inline void ledgers(Frame& f, unsigned first, int x, int y) {
  using namespace opxy::draw;
  for(unsigned i=0;i<4;++i) {
    const int line=y<117 ? 117-12*static_cast<int>(i+1) : 165+12*static_cast<int>(i+1);
-   if((y<117 && y<=line) || (y>165 && y>=line)) place(f,first+i,x*unit,line*unit,unit,0,keep);
+   if((y<117 && y<=line) || (y>165 && y>=line)) place(f,first+i,x*unit,line*unit,unit,0,opxy::draw::Paint::keep);
    else hide(f,first+i);
  }
 }
@@ -38,35 +38,35 @@ inline void length_glyph(Frame& f, unsigned i, unsigned base, int x, int y, unsi
  using namespace opxy::draw;
  if(length==1 || length==2) {
    hide(f,base);
-   place(f,168+i,x*unit,y*unit,unit,shade,stroke);
-   if(length==1) place(f,176+i,x*unit,y*unit,unit,shade,stroke);
- } else if(length==3) place(f,184+i,x*unit,y*unit,unit,shade,fill_and_stroke);
+   place(f,168+i,x*unit,y*unit,unit,shade,opxy::draw::Paint::stroke);
+   if(length==1) place(f,176+i,x*unit,y*unit,unit,shade,opxy::draw::Paint::stroke);
+ } else if(length==3) place(f,184+i,x*unit,y*unit,unit,shade,opxy::draw::Paint::fill_and_stroke);
 }
-inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& f) {
+inline void display(DisplayState& state, const opxy::SynthScreenInput& input, Frame& f) {
  using namespace opxy; using namespace opxy::draw;
  const char* const titles[8]={"Tempo","Accident","Low","High","Track","Diff","Lengths","Octave"};
  const u8 pages[2][4]={{0,1,2,3},{4,5,6,7}};
  static const char* const modes[5]={"OFF","1","2","3","SIGN"};
  static const char* const octave_labels[4]={"-2","-1","0","+1"};
  char values[8][header_capacity]={};
- const unsigned octave_choice=word_value(input.slots[7])*4u/32768u;
+ const unsigned octave_choice=word_value(input.slots()[7])*4u/32768u;
  const int octave=static_cast<int>(octave_choice)-2;
  const bool bass=octave<0;
- const unsigned tempo=word_value(input.slots[0])*180u/32767u;
+ const unsigned tempo=word_value(input.slots()[0])*180u/32767u;
  if(tempo) number(values[0],tempo); else copy(values[0],header_capacity,"WAIT");
- const unsigned mode_value=word_value(input.slots[1])*5u/32768u;
+ const unsigned mode_value=word_value(input.slots()[1])*5u/32768u;
  copy(values[1],header_capacity,modes[mode_value<5?mode_value:4]);
- note_name(values[2],transposed(53u+word_value(input.slots[2])*23u/32767u,octave));
- note_name(values[3],transposed(53u+word_value(input.slots[3])*23u/32767u,octave));
- const unsigned track=word_value(input.slots[4])*9u/32768u;
+ note_name(values[2],transposed(53u+word_value(input.slots()[2])*23u/32767u,octave));
+ note_name(values[3],transposed(53u+word_value(input.slots()[3])*23u/32767u,octave));
+ const unsigned track=word_value(input.slots()[4])*9u/32768u;
  if(track) number(values[4],track); else copy(values[4],header_capacity,"OFF");
- number(values[5],1u+word_value(input.slots[5])*5u/32768u);
- const unsigned length_mode=word_value(input.slots[6])*4u/32768u;
+ number(values[5],1u+word_value(input.slots()[5])*5u/32768u);
+ const unsigned length_mode=word_value(input.slots()[6])*4u/32768u;
  if(!length_mode) copy(values[6],header_capacity,"OFF"); else number(values[6],length_mode);
  copy(values[7],header_capacity,octave_labels[octave_choice<4?octave_choice:3]);
  page_header(state.header,input,f,titles,values,23,pages);
- for(unsigned i=94;i<=96;++i) { if(bass) hide(f,i); else place(f,i,0,0,unit,0,keep); }
- for(unsigned i=97;i<=99;++i) { if(bass) place(f,i,0,0,unit,0,keep); else hide(f,i); }
+ for(unsigned i=94;i<=96;++i) { if(bass) hide(f,i); else place(f,i,0,0,unit,0,opxy::draw::Paint::keep); }
+ for(unsigned i=97;i<=99;++i) { if(bass) place(f,i,0,0,unit,0,opxy::draw::Paint::keep); else hide(f,i); }
  u32 a=static_cast<u32>(control::from_control(0)), b=static_cast<u32>(control::from_control(1));
  const u32 status=static_cast<u32>(control::from_control(2));
  const u32 feedback=static_cast<u32>(control::from_control(3));
@@ -85,7 +85,7 @@ inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& 
  const int spacing=mode==4 ? 43 : 48;
  const int left=mode==4 ? 118 : 55;
  const int origin=mode==4 ? 124 : 70;
- if(tempo) place(f,192,origin*unit,141*unit,unit,0,keep); else hide(f,192);
+ if(tempo) place(f,192,origin*unit,141*unit,unit,0,opxy::draw::Paint::keep); else hide(f,192);
  const unsigned index=status&7u, phase=(status>>16)&255u;
  const unsigned flat_bits=((status>>3)&31u) | ((status>>29)<<5);
  const int scroll=tempo ? static_cast<int>(index)*spacing+static_cast<int>(phase)*spacing/256 : 0;
@@ -99,7 +99,7 @@ inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& 
    const int x=48+static_cast<int>(i)*10;
    const int y=pitch_y(bass?(flats?bass_flats[i]:bass_sharps[i]):(flats?flat_notes[i]:sharp_notes[i]),false,bass);
    text(f,25+i,x*unit,(y+4)*unit,unit,visible && !flats ? "#" : "");
-   if(visible && flats) place(f,9+i,x*unit,y*unit,unit,0,stroke);
+   if(visible && flats) place(f,9+i,x*unit,y*unit,unit,0,opxy::draw::Paint::stroke);
  }
  for(unsigned i=164;i<168;++i) hide(f,i);
  for(unsigned i=0;i<8;++i) {
@@ -128,24 +128,24 @@ inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& 
      const int played_y=staff_y(transposed(played,octave),mode,signature,bass);
      if(tempo && grade<5 && grade) text(f,label,(x-14)*unit,108*unit,unit,labels[grade]);
      ledgers(f,132+i*4,x,played_y);
-     place(f,marker,x*unit,played_y*unit,unit,2,fill_and_stroke);
+     place(f,marker,x*unit,played_y*unit,unit,2,opxy::draw::Paint::fill_and_stroke);
      length_glyph(f,i,marker,x,played_y,length,2);
      if(black_key(played)) {
-       if(flats) place(f,46+i,(x-13)*unit,played_y*unit,unit,2,stroke);
+       if(flats) place(f,46+i,(x-13)*unit,played_y*unit,unit,2,opxy::draw::Paint::stroke);
        else for(unsigned part=0;part<4;++part)
-         place(f,(part==0?38:54+part*8)+i,(x-13)*unit,played_y*unit,unit,2,fill_and_stroke);
+         place(f,(part==0?38:54+part*8)+i,(x-13)*unit,played_y*unit,unit,2,opxy::draw::Paint::fill_and_stroke);
      }
      continue;
    }
    ledgers(f,100+i*4,x,y);
    if(tempo && grade<5 && grade) text(f,label,(x-14)*unit,108*unit,unit,labels[grade]);
    const unsigned shade=played==n ? (tempo && (grade==1 || grade==2) ? 1u : 0u) : 3u;
-   place(f,i,x*unit,y*unit,unit,shade,fill_and_stroke);
+   place(f,i,x*unit,y*unit,unit,shade,opxy::draw::Paint::fill_and_stroke);
    length_glyph(f,i,i,x,y,length,shade);
    const bool sharp=mode!=4 && black_key(n) && !note_flat;
-   if(note_flat && black_key(n)) place(f,46+i,(x-13)*unit,y*unit,unit,shade,stroke);
+   if(note_flat && black_key(n)) place(f,46+i,(x-13)*unit,y*unit,unit,shade,opxy::draw::Paint::stroke);
    if(sharp) for(unsigned part=0;part<4;++part)
-     place(f,(part==0?38:54+part*8)+i,(x-13)*unit,y*unit,unit,shade,fill_and_stroke);
+     place(f,(part==0?38:54+part*8)+i,(x-13)*unit,y*unit,unit,shade,opxy::draw::Paint::fill_and_stroke);
  }
  const bool no_notes=(a&0x1f1f1f1fu)==0x1f1f1f1fu && (b&0x1f1f1f1fu)==0x1f1f1f1fu;
  text(f,24,8*unit,211*unit,unit,no_notes ? "NO NOTES IN RANGE" : "");

@@ -5,6 +5,10 @@ if (!path) throw new Error('Pass the simulator wasm path');
 const { instance } = await WebAssembly.instantiate(await readFile(path));
 const a = instance.exports;
 a.sim_reset();
+a.opxy_display_reset();
+a.sim_tick(0);
+a.opxy_display_render();
+assert.equal(a.opxy_display_valid(), 1);
 a.sim_parameter(3, 0); // All generated notes are F3.
 a.sim_tick(0);
 assert.equal(a.sim_destination(), 3);

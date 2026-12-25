@@ -22,8 +22,7 @@ keys. Negative octaves use bass clef.
 
 ## Develop
 
-Use an Open-XY SDK checkout with the development `trackControl.inputNotes`
-changes; upstream `staging` does not yet provide that interface. With the SDK
+Use an Open-XY SDK 2 checkout. With the SDK
 beside this repository and the SDK's preview dependencies installed:
 
 ```sh

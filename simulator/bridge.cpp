@@ -49,7 +49,8 @@ void sim_note(opxy::u32 pitch, opxy::u32 velocity, opxy::u32 pressed) {
 void sim_tick(opxy::u32 elapsed_us) {
     control_input.elapsed_us = elapsed_us > 1000000 ? 1000000 : elapsed_us;
     control_output = {};
-    notepractice::control(control_state, control_input, control_output);
+    opxy::track_control::Overlay overlay{control_output, {false, true, false}};
+    notepractice::control(control_state, opxy::track_control::Input{control_input}, overlay);
     control_input.page_key = control_input.note_count = control_input.note_overflow = 0;
 }
 opxy::u32 sim_score() { return control_state.game.score; }

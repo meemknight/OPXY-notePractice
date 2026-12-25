@@ -25,7 +25,7 @@ integer note numbers to the same control code. No synth or OP-XY routing is
 simulated; native input, rendering differences and timing still need hardware
 tests. A browser is responsible for granting MIDI permission.
 Press an encoder to switch parameter pages. The fifth control selects OFF or
-instrument track 1–8 (default 3); note forwarding is not yet available in the SDK.
+instrument track 1–8 (default 3); forwarding is available on the device but not in this simulator.
 The sixth control selects difficulty 1–5 and changes the C++ note generator.
 The seventh selects Lengths OFF or 1–3, changing written values and, outside
 WAIT, the interval between note starts.
