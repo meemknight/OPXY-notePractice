@@ -20,6 +20,16 @@ the note value only changes its appearance; at a tempo it sets the time until
 the next note. Octave shifts the displayed notes while keeping the same 24 input
 keys. Negative octaves use bass clef.
 
+## Hardware CPU measurement
+
+On an OP-XY running OS 1.2.1, the SDK's synth control-sweep benchmark for
+commit `0c69b4660114748e376f905b8d3e9eb7c42ad299` measured **0.758%** of
+the audio block budget at the heaviest setting and **0.862%** for the worst
+observed block across three consecutive captures, without restarting between
+them. The benchmark measures the whole voice including stock oscillator and
+filter; it does not measure the game logic or graphics. These synthetic
+results do not represent total project CPU usage.
+
 ## Develop
 
 Use an Open-XY SDK 2 checkout. With the SDK
